@@ -13,6 +13,7 @@ The acknowledgements section displays a scrolling ticker of papers that cited th
 To refresh the list before deploying:
 
 ```bash
+export ADS_TOKEN="your-token"
 python fetch_ack_papers.py
 ```
 
@@ -22,14 +23,14 @@ The script:
 3. Duplicates the card set for the seamless scroll loop
 4. Patches the <div class="ack-papers-track"> block in `index.html` in place
 
-No external dependencies — uses only the Python standard library. Requires an internet connection and a valid ADS API token (set at the top of the script, `ADS_TOKEN`).
+No external dependencies — uses only the Python standard library. Requires an internet connection and a valid ADS API token, read from the `ADS_TOKEN` environment variable. Never commit the token: this repository is public.
 
 ### Getting a new ADS token
 
 If the token expires or needs replacing:
 1. Go to https://ui.adsabs.harvard.edu and log in
 2. My Account → Settings → API Token → Generate a new key
-3. Replace the `ADS_TOKEN` value at the top of `fetch_ack_papers.py`
+3. Set it as the `ADS_TOKEN` environment variable (e.g. add the `export` line above to your `~/.zshrc` or `~/.bashrc`)
 
 ---
 

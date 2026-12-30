@@ -4,16 +4,19 @@ Fetch papers that acknowledged the AstroStat Academy or the Summer School
 for Astrostatistics in Crete from NASA ADS and update the acknowledgements
 section in index.html.
 
-Usage:
+Usage (the NASA ADS API token is read from the environment):
+    export ADS_TOKEN="your-token"
     python fetch_ack_papers.py
 """
 
 import json
+import os
 import re
+import sys
 import urllib.request
 import urllib.parse
 
-ADS_TOKEN = "HU13ZGGhcGMy5wFQS9AFeW2y0FFQcQ4eDioCQAyT"
+ADS_TOKEN = os.environ.get("ADS_TOKEN", "").strip()
 QUERY     = ('full:"We wish to thank the AstroStat Academy" '
              'OR full:"Summer School for Astrostatistics in Crete"')
 ADS_BASE  = "https://ui.adsabs.harvard.edu/abs/"
@@ -122,6 +125,8 @@ def update_html(track_html, count):
     print("index.html updated successfully.")
 
 def main():
+    if not ADS_TOKEN:
+        sys.exit("ERROR: the ADS_TOKEN environment variable is not set (see README.md).")
     print("Fetching papers from NASA ADS...")
     docs = fetch_papers()
     print(f"Found {len(docs)} papers.")
