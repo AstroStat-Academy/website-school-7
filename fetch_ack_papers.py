@@ -31,6 +31,27 @@ def fetch_papers():
         data = json.loads(resp.read())
     return data["response"]["docs"]
 
+def is_preprint(doc):
+    return "arXiv" in doc.get("bibcode", "")
+
+def drop_duplicate_preprints(docs):
+    """Drop arXiv entries whose published version (same first author and
+    title, ignoring case and punctuation) is also listed: ADS does not always
+    merge the two."""
+    def key(doc):
+        title  = (doc.get("title") or [""])[0]
+        author = (doc.get("author") or [""])[0].split(",")[0]
+        return author.lower(), re.sub(r"[\W_]+", "", title.lower())
+
+    published = {key(d) for d in docs if not is_preprint(d)}
+    kept = []
+    for doc in docs:
+        if is_preprint(doc) and key(doc) in published:
+            print(f"Skipping preprint {doc['bibcode']}: published version found.")
+        else:
+            kept.append(doc)
+    return kept
+
 def format_authors(authors):
     if not authors:
         return "?"
@@ -104,6 +125,7 @@ def main():
     print("Fetching papers from NASA ADS...")
     docs = fetch_papers()
     print(f"Found {len(docs)} papers.")
+    docs = drop_duplicate_preprints(docs)
     track_html = build_track_html(docs)
     update_html(track_html, len(docs))
 
