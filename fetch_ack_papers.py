@@ -4,9 +4,11 @@ Fetch papers that acknowledged the AstroStat Academy or the Summer School
 for Astrostatistics in Crete from NASA ADS and update the acknowledgements
 section in index.html.
 
-Usage (the NASA ADS API token is read from the environment):
-    export ADS_TOKEN="your-token"
+Usage:
     python fetch_ack_papers.py
+
+The NASA ADS API token is read from a .env file next to this script:
+    ADS_TOKEN=your-token
 """
 
 import json
@@ -15,6 +17,23 @@ import re
 import sys
 import urllib.request
 import urllib.parse
+
+def load_env():
+    """Load KEY=value lines from the .env file next to this script. Variables
+    already set in the environment take precedence."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    if not os.path.exists(path):
+        return
+    with open(path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.removeprefix("export ").strip()
+            os.environ.setdefault(key, value.strip().strip("\"'"))
+
+load_env()
 
 ADS_TOKEN = os.environ.get("ADS_TOKEN", "").strip()
 QUERY     = ('full:"We wish to thank the AstroStat Academy" '
@@ -126,7 +145,7 @@ def update_html(track_html, count):
 
 def main():
     if not ADS_TOKEN:
-        sys.exit("ERROR: the ADS_TOKEN environment variable is not set (see README.md).")
+        sys.exit("ERROR: ADS_TOKEN is not set. Add it to a .env file (see README.md).")
     print("Fetching papers from NASA ADS...")
     docs = fetch_papers()
     print(f"Found {len(docs)} papers.")
